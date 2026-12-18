@@ -16,11 +16,8 @@ femelles du dessous) et ajoute une **sortie MIDI sur jack 3,5 mm TRS**.
   broche « sink » (DIN 5), masse sur le corps du jack (DIN 2).
 - Un buffer **74LVC1G125** entre le GPIO et la ligne protège l'ESP32-S3 (court-circuit,
   décharges) et fournit le courant. R3 (10 k) tient la ligne au repos pendant le boot.
-- **Type TRS sélectionnable** par deux ponts de soudure :
-  - JP1 et JP2 pontés 1-2 (par défaut) : **type A**, le standard de la MIDI Association :
-    pointe = sink, anneau = source.
-  - Couper la piste 1-2 de JP1 et JP2 et ponter 2-3 : **type B** (pointe et anneau inversés). Le type dépend
-    de l'appareil, même au sein d'une marque : vérifie sa notice ou utilise un adaptateur.
+- Sortie **TRS type A** (standard MIDI Association) : pointe = sink, anneau = source.
+  Pour un appareil en type B, utiliser un câble adaptateur type B.
 - Alimentation 3,3 V et masse prises sur l'AtomS3. Le MIDI sort sur **G5**.
 
 ## Nomenclature
@@ -32,7 +29,7 @@ femelles du dessous) et ajoute une **sortie MIDI sur jack 3,5 mm TRS**.
 | R2 | 10 Ω | 0805 | |
 | R3 | 10 kΩ | 0805 | |
 | C1 | 100 nF | 0805 | |
-| J1 | Jack 3,5 mm stéréo, traversant | CUI SJ1-3523N | CUI Devices SJ1-3523N |
+| J1 | Jack 3,5 mm stéréo, traversant | 6 × 14 mm | XKB Connection PJ-3136-B, LCSC C381131 |
 | J2 | Barrette mâle 1×5, pas 2,54 mm | | |
 | J3 | Barrette mâle 1×4, pas 2,54 mm | | |
 
@@ -44,7 +41,9 @@ montées sur le dessus, broches longues vers l'AtomS3.
 - Gerbers et perçages : [`docs/atoms3-midi-shield-gerbers.zip`](docs/atoms3-midi-shield-gerbers.zip)
   (2 couches, 1,6 mm, pistes ≥ 0,3 mm, isolation ≥ 0,2 mm, vias 0,6/0,3 mm : OK chez JLCPCB, PCBWay, Aisler…).
 - Fichier de placement : `atoms3-midi-shield/fab/atoms3-midi-shield-pos.csv`.
-- Le bord supérieur comporte l'encoche du jack (empreinte KiCad du SJ1-3523N).
+- Le jack est entièrement sur la carte, son nez affleure le bord opposé à l'USB-C.
+  Son empreinte est dans la bibliothèque du projet (`atoms3-midi-shield.pretty`),
+  dessinée d'après le plan XKB X-PJ-3136-B (contacts : T = broche 2, R = 3, S = 4).
 
 ## À vérifier avant de commander
 
@@ -60,7 +59,8 @@ utilisées viennent du brochage officiel et d'une mesure communautaire :
 
 ## Fichiers
 
-- `atoms3-midi-shield/` : projet KiCad (créé sous KiCad 7, s'ouvre dans KiCad 7, 8 et 9).
+- `atoms3-midi-shield/` : projet KiCad (créé sous KiCad 7, s'ouvre dans KiCad 7, 8 et 9),
+  avec sa bibliothèque d'empreintes `atoms3-midi-shield.pretty` déclarée dans `fp-lib-table`.
 - `scripts/gen_schematic.py`, `scripts/gen_pcb.py` : scripts qui ont généré le schéma et
   le PCB (placement et routage). Le projet KiCad fait foi : modifie-le directement,
   relancer les scripts écrase les fichiers.

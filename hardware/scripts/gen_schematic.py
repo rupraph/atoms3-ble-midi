@@ -23,7 +23,7 @@ sch.uuid = str(uuid.uuid4())
 sch.paper = PageSettings(paperSize="A4")
 sch.titleBlock = TitleBlock(title="AtomS3 MIDI TRS shield", date="2026-12-18", revision="1.0",
                             comments={1: "MIDI 1.0 3.3 V output (MIDI Association electrical spec update, 2014)",
-                                      2: "TRS type A by default (JP1/JP2 bridged 1-2), type B: cut and bridge 2-3"})
+                                      2: "TRS type A output on a 3.5 mm jack"})
 lib_cache = {}
 
 def lib_symbol(lib, name):
@@ -146,18 +146,12 @@ sch.labels.append(LocalLabel(text="BUF_OUT", position=Position(X=snap((x1 + x2) 
                              uuid=str(uuid.uuid4())))
 note("3.3 V MIDI output:\nRA = 33R to the current source (DIN pin 4)\nRC = 10R to the current sink (DIN pin 5)", 139.7, 45.72)
 
-# --- TRS type selection and jack -------------------------------------------
-JP1 = place("Jumper", "SolderJumper_3_Bridged12", "JP1", "Tip", "Jumper:SolderJumper-3_P1.3mm_Bridged12_RoundedPad1.0x1.5mm_NumberLabels",
-            208.28, 63.5, ref_at=(0, -5.08), val_at=(0, -2.54))
-connect(JP1, "1", "MIDI_SINK"); connect(JP1, "3", "MIDI_SOURCE"); connect(JP1, "2", "TRS_TIP")
-JP2 = place("Jumper", "SolderJumper_3_Bridged12", "JP2", "Ring", "Jumper:SolderJumper-3_P1.3mm_Bridged12_RoundedPad1.0x1.5mm_NumberLabels",
-            208.28, 88.9, ref_at=(0, -5.08), val_at=(0, -2.54))
-connect(JP2, "1", "MIDI_SOURCE"); connect(JP2, "3", "MIDI_SINK"); connect(JP2, "2", "TRS_RING")
-J1 = place("Connector_Audio", "AudioJack3", "J1", "MIDI OUT TRS 3.5 mm", "Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal",
-           254.0, 76.2, angle=180, datasheet="https://www.cuidevices.com/product/resource/pdf/sj1-352xn.pdf",
+# --- Jack -------------------------------------------------------------------
+J1 = place("Connector_Audio", "AudioJack3", "J1", "MIDI OUT TRS 3.5 mm (PJ-3136-B)", "atoms3-midi-shield:Jack_3.5mm_XKB_PJ-3136-B_Horizontal",
+           203.2, 76.2, angle=180, datasheet="https://www.lcsc.com/datasheet/C381131.pdf",
            ref_at=(-2.54, -10.16), val_at=(-2.54, -7.62), justify="left")
-connect(J1, "T", "TRS_TIP"); connect(J1, "R", "TRS_RING"); connect(J1, "S", "GND")
-note("TRS type A (MIDI Association RP-054), default:\n  Tip = sink (DIN 5), Ring = source (DIN 4), Sleeve = DIN 2\nType B: cut JP1 and JP2 between 1-2, bridge 2-3.", 193.04, 109.22)
+connect(J1, "T", "MIDI_SINK"); connect(J1, "R", "MIDI_SOURCE"); connect(J1, "S", "GND")
+note("TRS type A (MIDI Association RP-054):\n  Tip = sink (DIN 5), Ring = source (DIN 4), Sleeve = DIN 2\nType B devices: use a type B adapter cable.\nJ1: XKB PJ-3136-B, LCSC C381131 (T = pin 2, R = pin 3, S = pin 4)", 165.1, 101.6)
 
 # --- Power flags -------------------------------------------------------------
 F1 = place("power", "PWR_FLAG", "#FLG01", "PWR_FLAG", "", 30.48, 40.64)

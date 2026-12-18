@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "atoms3-midi-shield")(type "KiCad")(uri "${KIPRJMOD}/atoms3-midi-shield.pretty")(options "")(descr "Project footprints"))
+)
