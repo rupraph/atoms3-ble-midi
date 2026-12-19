@@ -21,9 +21,10 @@ sch.version = 20230121
 sch.generator = "eeschema"
 sch.uuid = str(uuid.uuid4())
 sch.paper = PageSettings(paperSize="A4")
-sch.titleBlock = TitleBlock(title="AtomS3 MIDI TRS shield", date="2026-12-18", revision="1.0",
+sch.titleBlock = TitleBlock(title="AtomS3 MIDI TRS shield (IN + OUT)", date="2026-12-19", revision="2.0",
                             comments={1: "MIDI 1.0 3.3 V output (MIDI Association electrical spec update, 2014)",
-                                      2: "TRS type A output on a 3.5 mm jack"})
+                                      2: "TRS type A input and output on 3.5 mm jacks",
+                                      3: "MIDI IN: H11L1 optocoupler, 3.3 V supply"})
 lib_cache = {}
 
 def lib_symbol(lib, name):
@@ -114,11 +115,11 @@ J2 = place("Connector_Generic", "Conn_01x05", "J2", "AtomS3 G5-G8 side", FP_HDR.
            ref_at=(3.81, -2.54), val_at=(3.81, 0), justify="left")
 J3 = place("Connector_Generic", "Conn_01x04", "J3", "AtomS3 G39-GND side", FP_HDR.format(n=4), 50.8, 91.44,
            ref_at=(3.81, -1.27), val_at=(3.81, 1.27), justify="left")
-connect(J2, "1", "+3V3"); connect(J2, "2", "MIDI_TX")
-for n in ("3", "4", "5"): nc(J2, n)
+connect(J2, "1", "+3V3"); connect(J2, "2", "MIDI_TX"); connect(J2, "3", "MIDI_RX")
+for n in ("4", "5"): nc(J2, n)
 for n in ("1", "2", "3"): nc(J3, n)
 connect(J3, "4", "GND")
-note("AtomS3 Lite bottom headers (male pins on the shield)\nJ2: 3V3, G5 (MIDI TX), G6, G7, G8\nJ3: G39, G38, 5V, GND", 30.48, 109.22)
+note("AtomS3 Lite bottom headers (male pins on the shield)\nJ2: 3V3, G5 (MIDI TX), G6 (MIDI RX), G7, G8\nJ3: G39, G38, 5V, GND", 30.48, 109.22)
 
 # --- Idle pull-up and buffer ------------------------------------------------
 R3 = place("Device", "R", "R3", "10k", "Resistor_SMD:R_0805_2012Metric", 83.82, 60.96,
@@ -152,6 +153,30 @@ J1 = place("Connector_Audio", "AudioJack3", "J1", "MIDI OUT TRS 3.5 mm (PJ-3136-
            ref_at=(-2.54, -10.16), val_at=(-2.54, -7.62), justify="left")
 connect(J1, "T", "MIDI_SINK"); connect(J1, "R", "MIDI_SOURCE"); connect(J1, "S", "GND")
 note("TRS type A (MIDI Association RP-054):\n  Tip = sink (DIN 5), Ring = source (DIN 4), Sleeve = DIN 2\nType B devices: use a type B adapter cable.\nJ1: XKB PJ-3136-B, LCSC C381131 (T = pin 2, R = pin 3, S = pin 4)", 165.1, 101.6)
+
+# --- MIDI IN (MIDI 1.0 receiver, optocoupler on 3.3 V) ----------------------
+J4 = place("Connector_Audio", "AudioJack3", "J4", "MIDI IN TRS 3.5 mm (PJ-3136-B)", "atoms3-midi-shield:Jack_3.5mm_XKB_PJ-3136-B_Horizontal",
+           45.72, 157.48, angle=0, datasheet="https://www.lcsc.com/datasheet/C381131.pdf",
+           ref_at=(0, -10.16), val_at=(0, -7.62))
+connect(J4, "T", "MIDI_IN_SINK"); connect(J4, "R", "MIDI_IN_SOURCE"); nc(J4, "S")
+R4 = place("Device", "R", "R4", "220R", "Resistor_SMD:R_0805_2012Metric", 81.28, 147.32, angle=90,
+           ref_at=(0, -2.54), val_at=(0, 2.54))
+connect(R4, "1", "MIDI_IN_SOURCE"); connect(R4, "2", "OPTO_A")
+D1 = place("Device", "D", "D1", "1N4148W", "Diode_SMD:D_SOD-123", 81.28, 170.18,
+           datasheet="https://www.vishay.com/docs/85748/1n4148w.pdf", ref_at=(0, -2.54), val_at=(0, 2.54))
+connect(D1, "1", "OPTO_A"); connect(D1, "2", "MIDI_IN_SINK")
+U2 = place("Isolator", "H11L1", "U2", "H11L1 (3.3 V)", "Package_DIP:SMDIP-6_W9.53mm", 129.54, 157.48,
+           datasheet="https://www.onsemi.com/pdf/datasheet/h11l3m-d.pdf",
+           ref_at=(8.89, -6.35), val_at=(8.89, -3.81), justify="left")
+connect(U2, "1", "OPTO_A"); connect(U2, "2", "MIDI_IN_SINK"); nc(U2, "3")
+connect(U2, "4", "MIDI_RX", stub=7.62); connect(U2, "5", "GND"); connect(U2, "6", "+3V3")
+R5 = place("Device", "R", "R5", "470R", "Resistor_SMD:R_0805_2012Metric", 157.48, 147.32,
+           ref_at=(2.54, -1.27), val_at=(2.54, 1.27), justify="left")
+connect(R5, "1", "+3V3"); connect(R5, "2", "MIDI_RX")
+C2 = place("Device", "C", "C2", "100n", "Capacitor_SMD:C_0805_2012Metric", 175.26, 152.4,
+           ref_at=(2.54, -1.27), val_at=(2.54, 1.27), justify="left")
+connect(C2, "1", "+3V3"); connect(C2, "2", "GND")
+note("MIDI IN, TRS type A: Ring = source (DIN 4), Tip = sink (DIN 5), Sleeve not connected.\nR4 limits the LED current, D1 protects the LED against reverse voltage.\nH11L1: Schmitt trigger output, open collector, VCC 3 to 15 V. R5 pulls MIDI_RX up\n(idle high, matches the UART). C2 close to U2. J4: XKB PJ-3136-B, LCSC C381131.", 30.48, 190.5)
 
 # --- Power flags -------------------------------------------------------------
 F1 = place("power", "PWR_FLAG", "#FLG01", "PWR_FLAG", "", 30.48, 40.64)

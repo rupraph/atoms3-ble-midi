@@ -10,8 +10,8 @@ constexpr uint8_t PIN_BUTTON = 41;
 constexpr uint8_t PIN_STATUS_LED = 35;
 // UART TX towards the shield's MIDI driver (bottom header, pin "G5")
 constexpr int8_t PIN_MIDI_TX = 5;
-// Unused UART RX (bottom header "G6"), kept free for a future MIDI input
-constexpr int8_t PIN_MIDI_RX = -1;
+// UART RX from the shield's MIDI input optocoupler (bottom header "G6")
+constexpr int8_t PIN_MIDI_RX = 6;
 
 // ---------------------------------------------------------------------------
 // Behaviour

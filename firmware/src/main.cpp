@@ -7,6 +7,7 @@
  *   - USB MIDI (class compliant, the AtomS3 shows up as "AtomS3 BLE MIDI"),
  *   - a 3.5 mm TRS MIDI output (type A) on the shield.
  * MIDI from the computer (USB) is sent to the BLE device and to the TRS output.
+ * MIDI from the shield's TRS input is sent to USB and to the BLE device.
  *
  * Connection logic
  * ----------------
@@ -55,7 +56,7 @@ struct ActivitySink : TrueMIDI_Sink {
     }
 } activity;
 
-MIDI_PipeFactory<5> pipes;
+MIDI_PipeFactory<8> pipes;
 
 // -------------------------------------------------------------------------- //
 // Storage of the paired device
@@ -298,7 +299,10 @@ void setup() {
     midi_ble >> pipes >> midi_trs; // keyboard -> TRS output
     midi_usb >> pipes >> midi_ble; // computer -> keyboard
     midi_usb >> pipes >> midi_trs; // computer -> TRS output
+    midi_trs >> pipes >> midi_usb; // TRS input -> computer
+    midi_trs >> pipes >> midi_ble; // TRS input -> BLE device
     midi_ble >> pipes >> activity; // LED
+    midi_trs >> pipes >> activity; // LED
 
     Serial1.setPins(PIN_MIDI_RX, PIN_MIDI_TX);
     MIDI_Interface::beginAll();

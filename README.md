@@ -7,12 +7,19 @@ tout ce qu'il reçoit :
 - en **USB MIDI** (class compliant, apparaît comme « AtomS3 BLE MIDI »),
 - sur une **sortie MIDI mini-jack 3,5 mm TRS type A**, via un petit shield.
 
-Le MIDI envoyé par l'ordinateur en USB part aussi vers le périphérique BLE et vers le jack.
+Le shield a aussi une **entrée MIDI** sur mini-jack TRS type A (optocoupleur).
+
+| Source | Destinations |
+|---|---|
+| Périphérique BLE | USB, jack MIDI OUT |
+| Ordinateur (USB) | périphérique BLE, jack MIDI OUT |
+| Jack MIDI IN | USB, périphérique BLE |
 
 ```
  Clavier BLE MIDI ))) AtomS3 Lite ──USB-C──> ordinateur (USB MIDI + port série)
                           │
-                       shield ──> jack 3,5 mm TRS (type A) ──> synthé
+                       shield ──> jack MIDI OUT 3,5 mm TRS (type A) ──> synthé
+                              <── jack MIDI IN  3,5 mm TRS (type A) <── séquenceur, clavier…
 ```
 
 ## Utilisation
@@ -30,7 +37,7 @@ Le MIDI envoyé par l'ordinateur en USB part aussi vers le périphérique BLE et
 | bleu, clignotement lent | recherche du périphérique enregistré |
 | violet, clignotement rapide | recherche du premier périphérique BLE MIDI (appairage) |
 | jaune, clignotement rapide | commande `scan` en cours |
-| vert | connecté (flash blanc à chaque message MIDI) |
+| vert | connecté (flash blanc à chaque message MIDI reçu en BLE ou sur le jack IN) |
 | orange | bouton tenu assez longtemps, relâcher pour appairer |
 | rouge | inactif (après `forget`) ou BLE pas prêt |
 
@@ -93,6 +100,7 @@ Brochage utilisé (dans [`config.h`](firmware/src/config.h)) :
 | Fonction | GPIO | Broche Atom |
 |---|---|---|
 | MIDI TX (vers le shield) | 5 | G5 |
+| MIDI RX (depuis le shield) | 6 | G6 |
 | Bouton | 41 | bouton de façade |
 | LED RGB | 35 | LED de façade |
 
